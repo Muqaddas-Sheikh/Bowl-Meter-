@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BowlMeter — Independent Chipotle Nutrition &amp; Macro Calculator</title>
+  <meta name="description" content="Calculate exact calories, protein, carbs, fat, fiber, and sodium for your custom burrito bowl, tacos, salad, CAVA, Qdoba, or Sweetgreen meal in under 30 seconds." />
+  <meta name="keywords" content="Chipotle nutrition calculator, macro calculator, bowl calories, Cava nutrition calculator, Qdoba nutrition calculator, Sweetgreen nutrition calculator" />
+  <link rel="canonical" href="https://bowlmeter.example.com/" />
+
+  <!-- Single Font Family: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              purple: '#4C1D95',
+              purpleLight: '#5B21B6',
+              purpleDark: '#2E1065',
+              orange: '#EA580C',
+              orangeLight: '#F97316',
+              border: '#1E1B4B',
+              borderSoft: '#CBD5E1'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- JSON-LD Schema: WebApplication + FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "BowlMeter Nutrition Calculator",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Web",
+        "description": "Independent nutrition and macro calculator for build-your-own bowls including Chipotle, CAVA, Qdoba, and Sweetgreen.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is BowlMeter affiliated with Chipotle, CAVA, Qdoba, or Sweetgreen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. BowlMeter is an independent nutrition estimation tool for US consumers and is not affiliated with Chipotle Mexican Grill, CAVA, Qdoba, or Sweetgreen."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How accurate are the calorie and macro estimates?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "All nutrition values are estimates based on standard published serving sizes. Actual restaurant portions may vary depending on the scoop size."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    * {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    .crisp-card {
+      border: 2px solid #1E1B4B;
+      box-shadow: 4px 4px 0px #1E1B4B;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .crisp-card-hover:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #1E1B4B;
+    }
+    .crisp-border {
+      border: 2px solid #1E1B4B;
+    }
+    .soft-crisp {
+      border: 1.5px solid #CBD5E1;
+      transition: all 0.2s ease;
+    }
+    .soft-crisp:hover {
+      border-color: #4C1D95;
+    }
+    .nav-floating {
+      background: #4C1D95;
+      border: 2px solid #2E1065;
+      box-shadow: 0 12px 30px -10px rgba(76, 29, 149, 0.45);
+    }
+    .hero-overlay {
+      background: linear-gradient(115deg, rgba(46, 16, 101, 0.90) 0%, rgba(76, 29, 149, 0.78) 55%, rgba(15, 23, 42, 0.85) 100%);
+    }
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float:hover .icon-bob {
+      animation: floatIcon 0.9s ease-in-out infinite;
+    }
+    @keyframes pulsePop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .stat-pop {
+      animation: pulsePop 0.3s ease;
+    }
+    .faq-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+    .faq-item.open .faq-content {
+      max-height: 300px;
+    }
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+    /* Custom Scrollbar for drawer */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #5B21B6;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-500 selection:text-white">
+
+  <!-- ===================== FLOATING NAVBAR ===================== -->
+  <header class="sticky top-3 z-50 px-3 sm:px-6 max-w-7xl mx-auto">
+    <nav class="nav-floating rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between text-white">
+      <!-- Logo -->
+      <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center border-2 border-orange-500 shadow-sm group-hover:scale-105 transition">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 11H20C20 15.9706 16.4183 20 12 20C7.58172 20 4 15.9706 4 11Z" fill="#4C1D95" />
+            <path d="M7.5 11C7.5 8.5 9.5 6.5 12 4C14.5 6.5 16.5 8.5 16.5 11" fill="#EA580C" />
+            <path d="M10.5 11C10.5 9.6 11.2 8.7 12 7.5C12.8 8.7 13.5 9.6 13.5 11" fill="#FDE047" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="text-xl font-extrabold tracking-tight text-white">Bowl<span class="text-orange-400">Meter</span></span>
+          <span class="block text-[10px] font-semibold uppercase tracking-widest text-purple-200 -mt-0.5">Independent Tool</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden lg:flex items-center gap-1 font-semibold text-sm">
+        <button onclick="navigateTo('home')" class="nav-link px-3.5 py-2 rounded-xl hover:bg-white/10 hover:text-orange-300 transition">Home</button>
+
+        <!-- Calculators Dropdown (Closed until tapped/clicked) -->
+        <div class="relative" id="calcDropdownWrapper">
+          <button onclick="toggleDesktopDropdown()" class="px-3.5 py-2 rounded-xl hover:bg-white/10 hover:text-orange-300 transition flex items-center gap-1.5" aria-expanded="false" id="calcDropdownBtn">
+            <span>Calculators</span>
+            <svg class="w-4 h-4 transition-transform duration-200" id="calcDropdownIcon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="calcDropdownMenu" class="hidden absolute left-0 mt-3 w-64 bg-white text-slate-900 rounded-2xl border-2 border-[#1E1B4B] shadow-2xl p-2 z-50">
+            <button onclick="switchChain('chipotle'); closeDesktopDropdown();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 hover:text-purple-900 font-semibold text-sm flex items-center justify-between">
+              <span>Chipotle Calculator</span>
+              <span class="text-[11px] bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-bold">Main</span>
+            </button>
+            <button onclick="navigateTo('macro'); closeDesktopDropdown();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 hover:text-purple-900 font-semibold text-sm">Macro Calculator</button>
+            <button onclick="navigateTo('bowl-calories'); closeDesktopDropdown();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 hover:text-purple-900 font-semibold text-sm">Bowl Calories Guide</button>
+            <div class="my-1.5 border-t border-slate-200"></div>
+            <button onclick="switchChain('cava'); closeDesktopDropdown();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 hover:text-purple-900 font-semibold text-sm flex items-center justify-between">
+              <span>CAVA Calculator</span>
+              <span class="text-[11px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold">New</span>
+            </button>
+            <button onclick="switchChain('qdoba'); closeDesktopDropdown();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 hover:text-purple-900 font-semibold text-sm">Qdoba Calculator</button>
+            <button onclick="switchChain('sweetgreen'); closeDesktopDropdown();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 hover:text-purple-900 font-semibold text-sm">Sweetgreen Calculator</button>
+          </div>
+        </div>
+
+        <button onclick="navigateTo('blog')" class="nav-link px-3.5 py-2 rounded-xl hover:bg-white/10 hover:text-orange-300 transition">Blog</button>
+        <button onclick="navigateTo('about')" class="nav-link px-3.5 py-2 rounded-xl hover:bg-white/10 hover:text-orange-300 transition">About</button>
+        <button onclick="navigateTo('contact')" class="nav-link px-3.5 py-2 rounded-xl hover:bg-white/10 hover:text-orange-300 transition">Contact</button>
+      </div>
+
+      <!-- Desktop CTA -->
+      <div class="hidden lg:flex items-center gap-3">
+        <button onclick="scrollToCalculator()" class="bg-[#EA580C] hover:bg-[#F97316] text-white font-bold text-sm px-5 py-2.5 rounded-xl border-2 border-[#1E1B4B] shadow-[2px_2px_0px_#1E1B4B] active:translate-y-0.5 transition">
+          Build My Meal
+        </button>
+      </div>
+
+      <!-- Mobile Hamburger -->
+      <button onclick="openMobileDrawer()" class="lg:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 transition" aria-label="Open menu">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Mobile Scrollable Slide-Out Sidebar -->
+  <div id="mobileDrawerBackdrop" onclick="closeMobileDrawer()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden"></div>
+  <aside id="mobileDrawer" class="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white z-50 transform translate-x-full transition-transform duration-300 border-l-2 border-[#1E1B4B] flex flex-col">
+    <div class="p-4 bg-[#4C1D95] text-white flex items-center justify-between border-b-2 border-[#1E1B4B]">
+      <span class="font-extrabold text-lg">Bowl<span class="text-orange-400">Meter</span> Menu</span>
+      <button onclick="closeMobileDrawer()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20" aria-label="Close menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="p-4 overflow-y-auto flex-1 space-y-2">
+      <button onclick="navigateTo('home'); closeMobileDrawer();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-slate-900 hover:bg-purple-50 hover:text-purple-900 border border-slate-200">Home</button>
+
+      <!-- Mobile Dropdown (Closed until tapped) -->
+      <div class="border border-slate-200 rounded-xl overflow-hidden">
+        <button onclick="toggleMobileCalcSubmenu()" class="w-full text-left px-4 py-3 font-bold text-slate-900 bg-slate-50 flex items-center justify-between">
+          <span>Calculators</span>
+          <svg id="mobileSubIcon" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="mobileCalcSubmenu" class="hidden bg-white divide-y divide-slate-100">
+          <button onclick="switchChain('chipotle'); closeMobileDrawer();" class="w-full text-left px-6 py-2.5 text-sm font-semibold text-slate-700 hover:text-orange-600">Chipotle Calculator</button>
+          <button onclick="navigateTo('macro'); closeMobileDrawer();" class="w-full text-left px-6 py-2.5 text-sm font-semibold text-slate-700 hover:text-orange-600">Macro Calculator</button>
+          <button onclick="navigateTo('bowl-calories'); closeMobileDrawer();" class="w-full text-left px-6 py-2.5 text-sm font-semibold text-slate-700 hover:text-orange-600">Bowl Calories</button>
+          <button onclick="switchChain('cava'); closeMobileDrawer();" class="w-full text-left px-6 py-2.5 text-sm font-semibold text-slate-700 hover:text-orange-600">CAVA Calculator</button>
+          <button onclick="switchChain('qdoba'); closeMobileDrawer();" class="w-full text-left px-6 py-2.5 text-sm font-semibold text-slate-700 hover:text-orange-600">Qdoba Calculator</button>
+          <button onclick="switchChain('sweetgreen'); closeMobileDrawer();" class="w-full text-left px-6 py-2.5 text-sm font-semibold text-slate-700 hover:text-orange-600">Sweetgreen Calculator</button>
+        </div>
+      </div>
+
+      <button onclick="navigateTo('blog'); closeMobileDrawer();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-slate-900 hover:bg-purple-50 hover:text-purple-900 border border-slate-200">Blog (10 Guides)</button>
+      <button onclick="navigateTo('about'); closeMobileDrawer();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-slate-900 hover:bg-purple-50 hover:text-purple-900 border border-slate-200">About</button>
+      <button onclick="navigateTo('contact'); closeMobileDrawer();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-slate-900 hover:bg-purple-50 hover:text-purple-900 border border-slate-200">Contact</button>
+
+      <div class="pt-4 border-t border-slate-200 space-y-1.5">
+        <p class="px-2 text-xs font-bold uppercase tracking-wider text-slate-400">Legal &amp; Policies</p>
+        <button onclick="navigateTo('privacy'); closeMobileDrawer();" class="w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-purple-900">Privacy Policy</button>
+        <button onclick="navigateTo('terms'); closeMobileDrawer();" class="w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-purple-900">Terms of Use</button>
+        <button onclick="navigateTo('disclaimer'); closeMobileDrawer();" class="w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-purple-900">Disclaimer</button>
+      </div>
+    </div>
+    <div class="p-4 border-t border-slate-200 bg-slate-50">
+      <button onclick="scrollToCalculator(); closeMobileDrawer();" class="w-full bg-[#EA580C] hover:bg-[#F97316] text-white font-bold py-3 rounded-xl border-2 border-[#1E1B4B] shadow-[2px_2px_0px_#1E1B4B]">
+        Build My Meal Now
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN CONTENT AREA ===================== -->
+  <main id="mainApp" class="pb-24 lg:pb-12">
+
+    <!-- ==================== VIEW: HOME & CALCULATOR ==================== -->
+    <div id="view-home" class="page-view">
+
+      <!-- HERO SECTION -->
+      <section class="max-w-7xl mx-auto px-3 sm:px-6 mt-4">
+        <div class="relative rounded-3xl overflow-hidden border-2 border-[#1E1B4B] shadow-[6px_6px_0px_#1E1B4B] min-h-[420px] sm:min-h-[470px] flex items-center">
+          <img
+            src="https://images.unsplash.com/photo-1543353071-873f17a7a088?auto=format&fit=crop&w=1600&q=80"
+            onerror="this.src='https://placehold.co/1600x700/4C1D95/FFFFFF?text=Fresh+Burrito+Bowl'"
+            alt="Fresh Mexican burrito bowl with grilled chicken, rice, black beans, salsa, and avocado"
+            class="absolute inset-0 w-full h-full object-cover"
+          />
+          <div class="hero-overlay absolute inset-0"></div>
+          <div class="relative z-10 max-w-3xl p-6 sm:p-12 lg:p-14 text-white">
+            <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/25 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-5">
+              <span class="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>
+              Independent US Nutrition Tool • Updated 2026
+            </div>
+            <h1 id="heroTitle" class="text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-tight mb-4">
+              Know Every Calorie &amp; Macro Before You Order.
+            </h1>
+            <p id="heroSubtitle" class="text-base sm:text-lg text-purple-100 max-w-xl leading-relaxed mb-8 font-medium">
+              Build your exact burrito bowl, tacos, salad, or quesadilla in under 30 seconds. Instant totals for calories, protein, carbs, fat, fiber, and sodium.
+            </p>
+            <div class="flex flex-wrap items-center gap-3.5">
+              <button onclick="scrollToCalculator()" class="bg-[#EA580C] hover:bg-[#F97316] text-white font-extrabold text-sm sm:text-base px-7 py-3.5 rounded-xl border-2 border-white shadow-lg transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                <span>Build My Meal</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+              <button onclick="scrollToCalculator()" class="bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-xl border-2 border-white/60 transition">
+                See Calories
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAIN SWITCHER STRIP -->
+      <section id="calculatorSection" class="max-w-7xl mx-auto px-3 sm:px-6 mt-10 scroll-mt-24">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">Interactive Nutrition Builder</span>
+            <h2 id="calcHeading" class="text-2xl sm:text-4xl font-extrabold text-[#4C1D95] mt-1">Chipotle Nutrition Calculator</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchChain('chipotle')" data-chain-btn="chipotle" class="chain-btn px-4 py-2 rounded-xl text-sm font-bold border-2 border-[#1E1B4B] transition bg-[#4C1D95] text-white">Chipotle</button>
+            <button onclick="switchChain('cava')" data-chain-btn="cava" class="chain-btn px-4 py-2 rounded-xl text-sm font-bold border-2 border-[#1E1B4B] transition bg-white text-[#1E1B4B] hover:bg-purple-50">CAVA</button>
+            <button onclick="switchChain('qdoba')" data-chain-btn="qdoba" class="chain-btn px-4 py-2 rounded-xl text-sm font-bold border-2 border-[#1E1B4B] transition bg-white text-[#1E1B4B] hover:bg-purple-50">Qdoba</button>
+            <button onclick="switchChain('sweetgreen')" data-chain-btn="sweetgreen" class="chain-btn px-4 py-2 rounded-xl text-sm font-bold border-2 border-[#1E1B4B] transition bg-white text-[#1E1B4B] hover:bg-purple-50">Sweetgreen</button>
+          </div>
+        </div>
+
+        <!-- TOOLBAR: Goal Templates, Diet Filters, Compare Toggle -->
+        <div class="crisp-card bg-slate-50 rounded-2xl p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mr-1">Diet Filter:</span>
+            <button onclick="setDietFilter('all')" data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold border-2 border-[#1E1B4B] bg-[#4C1D95] text-white">All Items</button>
+            <button onclick="setDietFilter('keto')" data-filter="keto" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold border-2 border-[#1E1B4B] bg-white text-slate-800 hover:bg-purple-50">Keto Friendly</button>
+            <button onclick="setDietFilter('lowcal')" data-filter="lowcal" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold border-2 border-[#1E1B4B] bg-white text-slate-800 hover:bg-purple-50">Low Calorie</button>
+            <button onclick="setDietFilter('highprotein')" data-filter="highprotein" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold border-2 border-[#1E1B4B] bg-white text-slate-800 hover:bg-purple-50">High Protein</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mr-1">Templates:</span>
+            <button onclick="applyTemplate('highProtein')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-100 text-orange-800 border border-orange-300 hover:bg-orange-200 transition">High-Protein Bowl</button>
+            <button onclick="applyTemplate('ketoSalad')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-100 text-purple-800 border border-purple-300 hover:bg-purple-200 transition">Keto Salad</button>
+            <button onclick="applyTemplate('under600')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition">Under 600 Cal</button>
+            <button onclick="toggleCompareMode()" id="compareToggleBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#1E1B4B] bg-white text-[#1E1B4B] hover:bg-orange-50 transition">
+              Compare A vs B
+            </button>
+          </div>
+        </div>
+
+        <!-- COMPARE MODE BANNER -->
+        <div id="compareBanner" class="hidden mb-6 crisp-card bg-purple-50 rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="bg-[#4C1D95] text-white text-xs font-bold px-2.5 py-1 rounded-lg">Compare Mode</span>
+              <span class="text-sm font-bold text-[#1E1B4B]">Editing:</span>
+              <button onclick="setActiveSlot('A')" id="slotBtnA" class="px-3 py-1 rounded-lg text-xs font-extrabold border-2 border-[#1E1B4B] bg-[#EA580C] text-white">Meal A</button>
+              <button onclick="setActiveSlot('B')" id="slotBtnB" class="px-3 py-1 rounded-lg text-xs font-extrabold border-2 border-[#1E1B4B] bg-white text-[#1E1B4B]">Meal B</button>
+            </div>
+            <button onclick="copyMealBFromA()" class="text-xs font-bold text-[#4C1D95] underline hover:text-[#EA580C]">Clone Meal A to Meal B</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="compareSummaryGrid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- MAIN BUILDER GRID -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- LEFT: Meal Types & Ingredients -->
+          <div class="lg:col-span-8 space-y-6">
+
+            <!-- STEP 1: MEAL TYPE -->
+            <div class="crisp-card bg-white rounded-2xl p-4 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-[#4C1D95] flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-[#EA580C] text-white text-sm font-extrabold flex items-center justify-center">1</span>
+                  Choose Meal Type
+                </h3>
+                <span class="text-xs font-semibold text-slate-500">Includes shell/base if applicable</span>
+              </div>
+              <div id="mealTypesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- STEP 2: INGREDIENTS BY CATEGORY -->
+            <div id="ingredientCategoriesContainer" class="space-y-6">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- RIGHT: STICKY LIVE NUTRITION PANEL (Desktop) -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-24">
+            <div class="crisp-card bg-white rounded-2xl overflow-hidden">
+              <div class="bg-[#4C1D95] text-white p-5 border-b-2 border-[#1E1B4B]">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-orange-300" id="panelMealLabel">Meal A Summary</span>
+                  <span id="panelMealType" class="text-xs font-bold bg-white/15 px-2.5 py-1 rounded-full">Bowl</span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span id="totalCalories" class="text-5xl font-extrabold tracking-tight">0</span>
+                  <span class="text-sm font-bold text-purple-200 uppercase">kcal</span>
+                </div>
+                <!-- Calorie Goal Bar -->
+                <div class="mt-3">
+                  <div class="flex justify-between text-[11px] font-semibold text-purple-200 mb-1">
+                    <span>Daily Goal (2,000 kcal)</span>
+                    <span id="caloriePct">0%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-purple-950 rounded-full overflow-hidden border border-purple-700">
+                    <div id="calorieProgressBar" class="h-full bg-[#F97316] transition-all duration-300" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-5 space-y-4">
+                <!-- Macro Grid -->
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="p-3 rounded-xl bg-purple-50 border border-purple-200">
+                    <div class="text-xs font-bold text-purple-800 uppercase">Protein</div>
+                    <div class="text-2xl font-extrabold text-[#4C1D95] mt-0.5"><span id="totalProtein">0</span><span class="text-sm font-bold ml-0.5">g</span></div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-orange-50 border border-orange-200">
+                    <div class="text-xs font-bold text-orange-800 uppercase">Carbs</div>
+                    <div class="text-2xl font-extrabold text-[#EA580C] mt-0.5"><span id="totalCarbs">0</span><span class="text-sm font-bold ml-0.5">g</span></div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="text-xs font-bold text-slate-600 uppercase">Fat</div>
+                    <div class="text-2xl font-extrabold text-slate-900 mt-0.5"><span id="totalFat">0</span><span class="text-sm font-bold ml-0.5">g</span></div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="text-xs font-bold text-slate-600 uppercase">Fiber</div>
+                    <div class="text-2xl font-extrabold text-slate-900 mt-0.5"><span id="totalFiber">0</span><span class="text-sm font-bold ml-0.5">g</span></div>
+                  </div>
+                </div>
+
+                <!-- Sodium Row -->
+                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                  <span class="font-bold text-slate-700">Sodium</span>
+                  <span class="font-extrabold text-slate-900"><span id="totalSodium">0</span> mg</span>
+                </div>
+
+                <!-- Selected Items List -->
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Selected Ingredients</h4>
+                    <span id="selectedCount" class="text-xs font-bold text-[#4C1D95]">0 items</span>
+                  </div>
+                  <div id="selectedItemsList" class="max-h-48 overflow-y-auto space-y-1.5 pr-1 text-sm">
+                    <p class="text-slate-400 text-xs italic py-3 text-center">Tap ingredients on the left to start building your meal.</p>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                  <button onclick="copyMealSummary()" class="bg-[#EA580C] hover:bg-[#F97316] text-white font-bold text-sm py-3 rounded-xl border-2 border-[#1E1B4B] shadow-[2px_2px_0px_#1E1B4B] active:translate-y-0.5 transition flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    Copy Result
+                  </button>
+                  <button onclick="resetCurrentMeal()" class="bg-white hover:bg-slate-100 text-[#1E1B4B] font-bold text-sm py-3 rounded-xl border-2 border-[#1E1B4B] transition">
+                    Reset Meal
+                  </button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- HOW TO USE STEPS -->
+      <section class="max-w-7xl mx-auto px-3 sm:px-6 mt-16">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">Fast &amp; Simple</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-[#4C1D95] mt-1">Build a Meal in Under 30 Seconds</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="crisp-card crisp-card-hover animate-float bg-white rounded-2xl p-6">
+            <div class="icon-bob w-12 h-12 rounded-xl bg-purple-100 border-2 border-[#1E1B4B] flex items-center justify-center text-[#4C1D95] mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/></svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#1E1B4B] mb-2">1. Pick Your Format</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Select Burrito, Bowl, Tacos, Salad, Quesadilla, or Kids meal. We automatically add the shell or tortilla calories.</p>
+          </div>
+          <div class="crisp-card crisp-card-hover animate-float bg-white rounded-2xl p-6">
+            <div class="icon-bob w-12 h-12 rounded-xl bg-orange-100 border-2 border-[#1E1B4B] flex items-center justify-center text-[#EA580C] mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#1E1B4B] mb-2">2. Customize Portions</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Tap any ingredient and switch between Light (0.5x), Standard (1x), or Extra (2x) scoops to match your real order.</p>
+          </div>
+          <div class="crisp-card crisp-card-hover animate-float bg-white rounded-2xl p-6">
+            <div class="icon-bob w-12 h-12 rounded-xl bg-emerald-100 border-2 border-[#1E1B4B] flex items-center justify-center text-emerald-700 mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#1E1B4B] mb-2">3. Copy &amp; Track</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Watch totals count up instantly. Copy your clean macro summary to paste into your fitness log or share with friends.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURES & OTHER CALCULATORS -->
+      <section class="max-w-7xl mx-auto px-3 sm:px-6 mt-16">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">More Tools</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-[#4C1D95] mt-1">Explore Other Bowl Calculators</h2>
+          </div>
+          <button onclick="navigateTo('macro')" class="text-sm font-extrabold text-[#4C1D95] hover:text-[#EA580C] underline">Open Macro Planner →</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="crisp-card crisp-card-hover bg-white rounded-2xl overflow-hidden flex flex-col">
+            <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x450/4C1D95/FFFFFF?text=CAVA+Bowl'" alt="Mediterranean grain bowl" loading="lazy" class="h-44 w-full object-cover border-b-2 border-[#1E1B4B]" />
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="text-xl font-extrabold text-[#4C1D95]">CAVA Nutrition Calculator</h3>
+              <p class="text-sm text-slate-600 mt-1.5 flex-1">Estimate calories and macros for Mediterranean greens, grains, dips, and grilled proteins.</p>
+              <button onclick="switchChain('cava'); scrollToCalculator();" class="mt-4 w-full bg-[#EA580C] hover:bg-[#F97316] text-white font-bold py-2.5 rounded-xl border-2 border-[#1E1B4B] transition">Open CAVA Tool</button>
+            </div>
+          </div>
+          <div class="crisp-card crisp-card-hover bg-white rounded-2xl overflow-hidden flex flex-col">
+            <img src="https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x450/4C1D95/FFFFFF?text=Qdoba+Tacos'" alt="Qdoba style tacos and bowl" loading="lazy" class="h-44 w-full object-cover border-b-2 border-[#1E1B4B]" />
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="text-xl font-extrabold text-[#4C1D95]">Qdoba Nutrition Calculator</h3>
+              <p class="text-sm text-slate-600 mt-1.5 flex-1">Build custom burritos, loaded bowls, and queso-topped entrees with instant macro counts.</p>
+              <button onclick="switchChain('qdoba'); scrollToCalculator();" class="mt-4 w-full bg-[#EA580C] hover:bg-[#F97316] text-white font-bold py-2.5 rounded-xl border-2 border-[#1E1B4B] transition">Open Qdoba Tool</button>
+            </div>
+          </div>
+          <div class="crisp-card crisp-card-hover bg-white rounded-2xl overflow-hidden flex flex-col">
+            <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x450/4C1D95/FFFFFF?text=Sweetgreen+Salad'" alt="Fresh harvest salad bowl" loading="lazy" class="h-44 w-full object-cover border-b-2 border-[#1E1B4B]" />
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="text-xl font-extrabold text-[#4C1D95]">Sweetgreen Calculator</h3>
+              <p class="text-sm text-slate-600 mt-1.5 flex-1">Track warm grain bowls, leafy salads, roasted veggies, and dressings side-by-side.</p>
+              <button onclick="switchChain('sweetgreen'); scrollToCalculator();" class="mt-4 w-full bg-[#EA580C] hover:bg-[#F97316] text-white font-bold py-2.5 rounded-xl border-2 border-[#1E1B4B] transition">Open Sweetgreen Tool</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOME BLOG PREVIEW -->
+      <section class="max-w-7xl mx-auto px-3 sm:px-6 mt-16">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">Nutrition Guides</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-[#4C1D95] mt-1">Latest Articles &amp; Ordering Hacks</h2>
+          </div>
+          <button onclick="navigateTo('blog')" class="text-sm font-extrabold text-[#4C1D95] hover:text-[#EA580C] underline">View All 10 Articles →</button>
+        </div>
+        <div id="homeBlogPreview" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- FAQ SECTION -->
+      <section class="max-w-4xl mx-auto px-3 sm:px-6 mt-16">
+        <div class="text-center mb-8">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">FAQ</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-[#4C1D95] mt-1">Frequently Asked Questions</h2>
+        </div>
+        <div class="space-y-3" id="faqContainer">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW: MACRO CALCULATOR ==================== -->
+    <div id="view-macro" class="page-view hidden max-w-5xl mx-auto px-3 sm:px-6 mt-8">
+      <div class="crisp-card bg-white rounded-3xl p-6 sm:p-10">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">Dedicated Tool</span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-[#4C1D95] mt-1">Bowl Macro Ratio Calculator</h1>
+        <p class="text-slate-600 mt-2 max-w-2xl">Enter your daily calorie target and goal below to see the ideal macro split for a single lunch or dinner bowl.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Daily Calories</label>
+            <input type="number" id="macroDailyCals" value="2000" min="1200" max="5000" class="w-full px-4 py-3 rounded-xl border-2 border-[#1E1B4B] font-bold" oninput="calculateMacroTargets()" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Goal</label>
+            <select id="macroGoal" class="w-full px-4 py-3 rounded-xl border-2 border-[#1E1B4B] font-bold bg-white" onchange="calculateMacroTargets()">
+              <option value="fatloss">Fat Loss (High Protein)</option>
+              <option value="maintain">Maintenance (Balanced)</option>
+              <option value="muscle">Muscle Gain (High Carb/Protein)</option>
+              <option value="keto">Keto (Low Carb)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Meals Per Day</label>
+            <select id="macroMeals" class="w-full px-4 py-3 rounded-xl border-2 border-[#1E1B4B] font-bold bg-white" onchange="calculateMacroTargets()">
+              <option value="2">2 Big Meals</option>
+              <option value="3" selected>3 Meals</option>
+              <option value="4">4 Meals</option>
+            </select>
+          </div>
+        </div>
+        <div id="macroOutput" class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8"></div>
+        <div class="mt-8">
+          <button onclick="navigateTo('home'); scrollToCalculator();" class="bg-[#EA580C] hover:bg-[#F97316] text-white font-bold px-6 py-3 rounded-xl border-2 border-[#1E1B4B]">Build a Bowl to Match →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW: BOWL CALORIES ==================== -->
+    <div id="view-bowl-calories" class="page-view hidden max-w-5xl mx-auto px-3 sm:px-6 mt-8">
+      <div class="crisp-card bg-white rounded-3xl p-6 sm:p-10">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">Quick Reference</span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-[#4C1D95] mt-1">Average Bowl Calories Breakdown</h1>
+        <p class="text-slate-600 mt-2">Typical calorie ranges for popular build-your-own orders based on standard servings.</p>
+        <div class="overflow-x-auto mt-6">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#4C1D95] text-white text-sm">
+                <th class="p-3.5 rounded-tl-xl">Popular Order</th>
+                <th class="p-3.5">Calories</th>
+                <th class="p-3.5">Protein</th>
+                <th class="p-3.5">Carbs</th>
+                <th class="p-3.5 rounded-tr-xl">Fat</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-sm font-semibold">
+              <tr><td class="p-3.5">Chicken Burrito Bowl (No Rice)</td><td class="p-3.5">510 kcal</td><td class="p-3.5 text-purple-800">46g</td><td class="p-3.5">29g</td><td class="p-3.5">22g</td></tr>
+              <tr><td class="p-3.5">Steak Salad Bowl (Keto Style)</td><td class="p-3.5">480 kcal</td><td class="p-3.5 text-purple-800">33g</td><td class="p-3.5">14g</td><td class="p-3.5">32g</td></tr>
+              <tr><td class="p-3.5">Double Chicken High-Protein Bowl</td><td class="p-3.5">790 kcal</td><td class="p-3.5 text-purple-800">78g</td><td class="p-3.5">64g</td><td class="p-3.5">22g</td></tr>
+              <tr><td class="p-3.5">Full Chicken Burrito w/ Guac</td><td class="p-3.5">1,180 kcal</td><td class="p-3.5 text-purple-800">54g</td><td class="p-3.5">120g</td><td class="p-3.5">51g</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button onclick="navigateTo('home'); scrollToCalculator();" class="mt-6 bg-[#EA580C] hover:bg-[#F97316] text-white font-bold px-6 py-3 rounded-xl border-2 border-[#1E1B4B]">Customize Your Exact Bowl →</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW: BLOG INDEX ==================== -->
+    <div id="view-blog" class="page-view hidden max-w-7xl mx-auto px-3 sm:px-6 mt-8">
+      <div class="mb-8">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">BowlMeter Blog</span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-[#4C1D95] mt-1">10 Practical Nutrition &amp; Ordering Guides</h1>
+        <p class="text-slate-600 mt-2 max-w-2xl">Simple US English guides on cutting calories, hitting protein goals, and ordering smarter at your favorite bowl spots.</p>
+      </div>
+      <div id="blogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ==================== VIEW: SINGLE ARTICLE ==================== -->
+    <div id="view-article" class="page-view hidden max-w-4xl mx-auto px-3 sm:px-6 mt-8">
+      <button onclick="navigateTo('blog')" class="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#4C1D95] hover:text-[#EA580C]">
+        ← Back to Blog
+      </button>
+      <article id="articleContent" class="crisp-card bg-white rounded-3xl overflow-hidden">
+        <!-- Populated by JS -->
+      </article>
+      <button onclick="navigateTo('blog')" class="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#4C1D95] hover:text-[#EA580C]">
+        ← Back to Blog
+      </button>
+    </div>
+
+    <!-- ==================== VIEW: ABOUT / CONTACT / POLICIES ==================== -->
+    <div id="view-info" class="page-view hidden max-w-4xl mx-auto px-3 sm:px-6 mt-8">
+      <div id="infoPageContent" class="crisp-card bg-white rounded-3xl p-6 sm:p-10">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===================== STICKY MOBILE LIVE TOTAL BAR ===================== -->
+  <div id="mobileLiveBar" class="lg:hidden fixed bottom-0 left-0 right-0 bg-[#4C1D95] text-white border-t-2 border-[#1E1B4B] px-4 py-3 z-40 shadow-2xl">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-purple-200">Live Meal Total</div>
+        <div class="flex items-baseline gap-2">
+          <span id="mobileCals" class="text-xl font-extrabold text-white">0 kcal</span>
+          <span class="text-xs font-bold text-orange-300"><span id="mobileProt">0</span>g P • <span id="mobileCarb">0</span>g C</span>
+        </div>
+      </div>
+      <button onclick="copyMealSummary()" class="bg-[#EA580C] hover:bg-[#F97316] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl border-2 border-white">
+        Copy Result
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST NOTIFICATION ===================== -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-6 bg-[#1E1B4B] text-white px-5 py-3 rounded-xl border-2 border-orange-500 shadow-2xl text-sm font-bold z-50 opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+    Meal summary copied to clipboard!
+  </div>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="bg-[#4C1D95] text-white border-t-4 border-[#1E1B4B] mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <!-- Brand -->
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center border-2 border-orange-500">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M4 11H20C20 15.9706 16.4183 20 12 20C7.58172 20 4 15.9706 4 11Z" fill="#4C1D95" />
+                <path d="M7.5 11C7.5 8.5 9.5 6.5 12 4C14.5 6.5 16.5 8.5 16.5 11" fill="#EA580C" />
+              </svg>
+            </div>
+            <span class="text-xl font-extrabold">Bowl<span class="text-orange-400">Meter</span></span>
+          </div>
+          <p class="text-sm text-purple-200 leading-relaxed">
+            An independent, fast nutrition and macro calculator built for US diners who want clear numbers before they order.
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="font-extrabold text-sm uppercase tracking-wider text-orange-300 mb-3">Quick Links</h4>
+          <ul class="space-y-2 text-sm text-purple-100">
+            <li><button onclick="navigateTo('home')" class="hover:text-orange-400 transition">Home</button></li>
+            <li><button onclick="navigateTo('blog')" class="hover:text-orange-400 transition">Blog (10 Articles)</button></li>
+            <li><button onclick="navigateTo('about')" class="hover:text-orange-400 transition">About BowlMeter</button></li>
+            <li><button onclick="navigateTo('contact')" class="hover:text-orange-400 transition">Contact Us</button></li>
+          </ul>
+        </div>
+
+        <!-- Calculators -->
+        <div>
+          <h4 class="font-extrabold text-sm uppercase tracking-wider text-orange-300 mb-3">Calculators</h4>
+          <ul class="space-y-2 text-sm text-purple-100">
+            <li><button onclick="switchChain('chipotle'); scrollToCalculator();" class="hover:text-orange-400 transition">Chipotle Nutrition Calculator</button></li>
+            <li><button onclick="navigateTo('macro')" class="hover:text-orange-400 transition">Macro Ratio Calculator</button></li>
+            <li><button onclick="navigateTo('bowl-calories')" class="hover:text-orange-400 transition">Bowl Calories Guide</button></li>
+            <li><button onclick="switchChain('cava'); scrollToCalculator();" class="hover:text-orange-400 transition">CAVA Nutrition Calculator</button></li>
+            <li><button onclick="switchChain('qdoba'); scrollToCalculator();" class="hover:text-orange-400 transition">Qdoba Nutrition Calculator</button></li>
+            <li><button onclick="switchChain('sweetgreen'); scrollToCalculator();" class="hover:text-orange-400 transition">Sweetgreen Calculator</button></li>
+          </ul>
+        </div>
+
+        <!-- Policies -->
+        <div>
+          <h4 class="font-extrabold text-sm uppercase tracking-wider text-orange-300 mb-3">Policies</h4>
+          <ul class="space-y-2 text-sm text-purple-100">
+            <li><button onclick="navigateTo('privacy')" class="hover:text-orange-400 transition">Privacy Policy</button></li>
+            <li><button onclick="navigateTo('terms')" class="hover:text-orange-400 transition">Terms of Use</button></li>
+            <li><button onclick="navigateTo('disclaimer')" class="hover:text-orange-400 transition">Disclaimer</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Exact Disclaimer -->
+      <div class="mt-10 pt-6 border-t border-purple-700 text-xs text-purple-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        <p class="font-semibold max-w-2xl">
+          This site is not affiliated with Chipotle Mexican Grill, CAVA, Qdoba or Sweetgreen. Nutrition values are estimates based on standard servings.
+        </p>
+        <p>© 2026 BowlMeter. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== CENTRALIZED APP.JS LOGIC ===================== -->
+  <script>
+    /**
+     * CENTRALIZED NUTRITION DATABASE
+     * All nutrition values are stored in this single object for easy auditing and verification.
+     * Values: { cal, pro, carb, fat, fib, sod } per standard 1x serving.
+     */
+    const NUTRITION_DATA = {
+      chipotle: {
+        name: "Chipotle Nutrition Calculator",
+        heroTitle: "Know Every Calorie & Macro Before You Order.",
+        heroSubtitle: "Build your exact burrito bowl, tacos, salad, or quesadilla in under 30 seconds. Instant totals for calories, protein, carbs, fat, fiber, and sodium.",
+        mealTypes: [
+          { id: 'burrito', name: 'Burrito', img: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=400&q=80', base: { cal: 320, pro: 8, carb: 50, fat: 9, fib: 3, sod: 600 } },
+          { id: 'bowl', name: 'Bowl', img: 'https://images.unsplash.com/photo-1543353071-873f17a7a088?auto=format&fit=crop&w=400&q=80', base: { cal: 0, pro: 0, carb: 0, fat: 0, fib: 0, sod: 0 } },
+          { id: 'tacos', name: 'Tacos (3)', img: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=400&q=80', base: { cal: 210, pro: 5, carb: 36, fat: 4, fib: 4, sod: 30 } },
+          { id: 'salad', name: 'Salad', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=400&q=80', base: { cal: 15, pro: 1, carb: 3, fat: 0, fib: 2, sod: 0 } },
+          { id: 'quesadilla', name: 'Quesadilla', img: 'https://images.unsplash.com/photo-1618040996337-56904b7850b9?auto=format&fit=crop&w=400&q=80', base: { cal: 690, pro: 32, carb: 51, fat: 39, fib: 3, sod: 1210 } },
+          { id: 'kids', name: 'Kids Meal', img: 'https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=400&q=80', base: { cal: 150, pro: 4, carb: 24, fat: 4, fib: 1, sod: 290 } }
+        ],
+        categories: [
+          {
+            title: "Base (Rice & Beans)",
+            items: [
+              { id: 'white_rice', name: 'Cilantro-Lime White Rice', serving: '4 oz', img: 'https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=300&q=80', tags: ['lowcal'], cal: 210, pro: 4, carb: 40, fat: 4, fib: 1, sod: 350 },
+              { id: 'brown_rice', name: 'Cilantro-Lime Brown Rice', serving: '4 oz', img: 'https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=300&q=80', tags: ['lowcal'], cal: 210, pro: 4, carb: 36, fat: 6, fib: 2, sod: 190 },
+              { id: 'black_beans', name: 'Black Beans', serving: '4 oz', img: 'https://images.unsplash.com/photo-1515543237350-b3eea1ec8082?auto=format&fit=crop&w=300&q=80', tags: ['lowcal', 'highprotein'], cal: 130, pro: 8, carb: 22, fat: 1.5, fib: 7, sod: 210 },
+              { id: 'pinto_beans', name: 'Pinto Beans', serving: '4 oz', img: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=300&q=80', tags: ['lowcal', 'highprotein'], cal: 130, pro: 8, carb: 21, fat: 1.5, fib: 8, sod: 210 }
+            ]
+          },
+          {
+            title: "Protein",
+            items: [
+              { id: 'chicken', name: 'Grilled Chicken', serving: '4 oz', img: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal', 'highprotein'], cal: 180, pro: 32, carb: 0, fat: 7, fib: 0, sod: 310 },
+              { id: 'steak', name: 'Steak', serving: '4 oz', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal', 'highprotein'], cal: 150, pro: 21, carb: 1, fat: 6, fib: 1, sod: 330 },
+              { id: 'barbacoa', name: 'Barbacoa', serving: '4 oz', img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal', 'highprotein'], cal: 170, pro: 24, carb: 2, fat: 7, fib: 1, sod: 530 },
+              { id: 'carnitas', name: 'Carnitas', serving: '4 oz', img: 'https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'highprotein'], cal: 210, pro: 23, carb: 0, fat: 12, fib: 0, sod: 450 },
+              { id: 'sofritas', name: 'Sofritas (Tofu)', serving: '4 oz', img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=80', tags: ['lowcal'], cal: 150, pro: 8, carb: 9, fat: 10, fib: 3, sod: 560 },
+              { id: 'veggie', name: 'Veggie (Guac Included)', serving: '4 oz', img: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal'], cal: 20, pro: 1, carb: 5, fat: 0, fib: 1, sod: 150 }
+            ]
+          },
+          {
+            title: "Toppings & Salsas",
+            items: [
+              { id: 'fajita', name: 'Fajita Veggies', serving: '2 oz', img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal'], cal: 20, pro: 1, carb: 5, fat: 0, fib: 1, sod: 150 },
+              { id: 'pico', name: 'Fresh Tomato Salsa', serving: '3.5 oz', img: 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal'], cal: 25, pro: 0, carb: 4, fat: 0, fib: 1, sod: 550 },
+              { id: 'corn', name: 'Roasted Chili-Corn Salsa', serving: '3.5 oz', img: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=300&q=80', tags: ['lowcal'], cal: 80, pro: 3, carb: 16, fat: 1.5, fib: 3, sod: 330 },
+              { id: 'sour_cream', name: 'Sour Cream', serving: '2 oz', img: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=300&q=80', tags: ['keto'], cal: 110, pro: 2, carb: 2, fat: 9, fib: 0, sod: 30 },
+              { id: 'cheese', name: 'Monterey Jack Cheese', serving: '1 oz', img: 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'highprotein'], cal: 110, pro: 6, carb: 1, fat: 8, fib: 0, sod: 190 },
+              { id: 'guac', name: 'Guacamole', serving: '4 oz', img: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=300&q=80', tags: ['keto'], cal: 230, pro: 2, carb: 8, fat: 22, fib: 6, sod: 370 },
+              { id: 'lettuce', name: 'Romaine Lettuce', serving: '1 oz', img: 'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal'], cal: 5, pro: 0, carb: 1, fat: 0, fib: 1, sod: 0 }
+            ]
+          }
+        ]
+      },
+      cava: {
+        name: "CAVA Nutrition Calculator",
+        heroTitle: "CAVA Mediterranean Bowl Nutrition Calculator.",
+        heroSubtitle: "Customize greens, grains, dips, grilled proteins, and dressings to see exact calories and macros.",
+        mealTypes: [
+          { id: 'bowl', name: 'Grain Bowl', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=400&q=80', base: { cal: 0, pro: 0, carb: 0, fat: 0, fib: 0, sod: 0 } },
+          { id: 'pita', name: 'Pita Wrap', img: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=400&q=80', base: { cal: 250, pro: 9, carb: 46, fat: 3, fib: 2, sod: 410 } }
+        ],
+        categories: [
+          {
+            title: "Greens & Grains",
+            items: [
+              { id: 'saffron_rice', name: 'Saffron Basmati Rice', serving: '4 oz', img: 'https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=300&q=80', tags: ['lowcal'], cal: 210, pro: 4, carb: 38, fat: 5, fib: 1, sod: 290 },
+              { id: 'supergreens', name: 'SuperGreens', serving: '2 oz', img: 'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal'], cal: 25, pro: 2, carb: 4, fat: 0, fib: 2, sod: 35 }
+            ]
+          },
+          {
+            title: "Mains & Dips",
+            items: [
+              { id: 'cava_chicken', name: 'Grilled Chicken', serving: '4 oz', img: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal', 'highprotein'], cal: 250, pro: 31, carb: 2, fat: 13, fib: 0, sod: 490 },
+              { id: 'hummus', name: 'Classic Hummus', serving: '2 oz', img: 'https://images.unsplash.com/photo-1577805947697-89e18249d767?auto=format&fit=crop&w=300&q=80', tags: ['lowcal'], cal: 70, pro: 3, carb: 6, fat: 4, fib: 2, sod: 190 },
+              { id: 'tzatziki', name: 'Tzatziki', serving: '2 oz', img: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal'], cal: 45, pro: 2, carb: 2, fat: 3, fib: 0, sod: 130 }
+            ]
+          }
+        ]
+      },
+      qdoba: {
+        name: "Qdoba Nutrition Calculator",
+        heroTitle: "Qdoba Burrito & Bowl Nutrition Calculator.",
+        heroSubtitle: "Estimate calories, protein, carbs, and sodium for your favorite Qdoba order with free queso & guac.",
+        mealTypes: [
+          { id: 'bowl', name: 'Bowl', img: 'https://images.unsplash.com/photo-1543353071-873f17a7a088?auto=format&fit=crop&w=400&q=80', base: { cal: 0, pro: 0, carb: 0, fat: 0, fib: 0, sod: 0 } },
+          { id: 'burrito', name: 'Burrito', img: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=400&q=80', base: { cal: 310, pro: 9, carb: 48, fat: 8, fib: 2, sod: 620 } }
+        ],
+        categories: [
+          {
+            title: "Proteins & Queso",
+            items: [
+              { id: 'q_chicken', name: 'Adobo Chicken', serving: '4 oz', img: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal', 'highprotein'], cal: 190, pro: 31, carb: 2, fat: 7, fib: 0, sod: 480 },
+              { id: 'q_queso', name: '3-Cheese Queso', serving: '2 oz', img: 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=300&q=80', tags: ['keto'], cal: 110, pro: 5, carb: 3, fat: 8, fib: 0, sod: 390 }
+            ]
+          }
+        ]
+      },
+      sweetgreen: {
+        name: "Sweetgreen Nutrition Calculator",
+        heroTitle: "Sweetgreen Salad & Warm Bowl Calculator.",
+        heroSubtitle: "Calculate calories, protein, carbs, and fat for leafy salads, roasted veggies, and dressings.",
+        mealTypes: [
+          { id: 'salad', name: 'Salad Bowl', img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=400&q=80', base: { cal: 20, pro: 2, carb: 3, fat: 0, fib: 2, sod: 30 } },
+          { id: 'warm', name: 'Warm Bowl', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=400&q=80', base: { cal: 180, pro: 6, carb: 32, fat: 3, fib: 4, sod: 120 } }
+        ],
+        categories: [
+          {
+            title: "Proteins & Toppings",
+            items: [
+              { id: 'sg_chicken', name: 'Roasted Chicken', serving: '3.5 oz', img: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal', 'highprotein'], cal: 170, pro: 27, carb: 1, fat: 6, fib: 0, sod: 290 },
+              { id: 'sg_avocado', name: 'Avocado', serving: '2 oz', img: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=300&q=80', tags: ['keto', 'lowcal'], cal: 100, pro: 1, carb: 5, fat: 9, fib: 4, sod: 5 }
+            ]
+          }
+        ]
+      }
+    };
+
+    const BLOG_ARTICLES = [
+      { slug: 'low-calorie-bowl-guide', title: 'How to Build a Filling Bowl Under 500 Calories', readTime: '4 min read', img: 'https://images.unsplash.com/photo-1543353071-873f17a7a088?auto=format&fit=crop&w=800&q=80', answer: 'Skip the tortilla, choose lettuce or light brown rice, load up on grilled chicken and fajita veggies, and pick fresh tomato salsa instead of sour cream.' },
+      { slug: 'high-protein-orders', title: '7 Best High-Protein Orders Over 50g Protein', readTime: '5 min read', img: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=800&q=80', answer: 'Double grilled chicken gives you 64g of protein for 360 calories. Add black beans and cheese to push past 75g easily.' },
+      { slug: 'keto-salad-hacks', title: 'Complete Keto Ordering Guide: Low Carb Toppings', readTime: '4 min read', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80', answer: 'Start with romaine lettuce, add steak or chicken, guacamole, cheese, and fresh tomato salsa for under 12g net carbs.' },
+      { slug: 'burrito-vs-bowl-calories', title: 'Burrito vs Bowl: How Many Calories Does the Tortilla Add?', readTime: '3 min read', img: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80', answer: 'A standard large flour tortilla adds roughly 320 calories, 50g carbs, and 600mg sodium before you add a single scoop inside.' },
+      { slug: 'white-vs-brown-rice', title: 'White Rice vs Brown Rice: Macro Comparison', readTime: '3 min read', img: 'https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=800&q=80', answer: 'Both are 210 calories per 4 oz scoop. Brown rice offers slightly more fiber and much less sodium (190mg vs 350mg).' },
+      { slug: 'lowest-sodium-options', title: 'How to Cut Sodium in Half on Your Next Order', readTime: '4 min read', img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80', answer: 'Swap white rice for brown rice, ask for salsas on the side, and avoid stacking multiple sauces and cheese together.' },
+      { slug: 'cava-vs-chipotle-macros', title: 'CAVA vs Chipotle: Which Bowl Has Better Macros?', readTime: '5 min read', img: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80', answer: 'Both offer strong high-protein options. Chipotle chicken is slightly leaner per ounce, while CAVA offers lighter yogurt-based dips.' },
+      { slug: 'guacamole-worth-the-calories', title: 'Is Guacamole Worth the 230 Calories?', readTime: '3 min read', img: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=800&q=80', answer: 'Yes for healthy fats and fiber (6g). If you are watching calories closely, simply ask for a light scoop.' },
+      { slug: 'vegan-high-protein-bowl', title: 'Best Vegan Bowl Combinations for Protein & Fiber', readTime: '4 min read', img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80', answer: 'Combine sofritas, black beans, brown rice, fajita veggies, and guacamole for a balanced plant-based meal.' },
+      { slug: 'meal-prep-bowl-savings', title: 'How Splitting One Bowl Into Two Meals Saves Calories', readTime: '3 min read', img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80', answer: 'Asking for extra rice, beans, and veggies makes it easy to stretch one order into two balanced ~450 calorie lunches.' }
+    ];
+
+    const FAQS = [
+      { q: "Is BowlMeter affiliated with Chipotle, CAVA, Qdoba, or Sweetgreen?", a: "No. BowlMeter is a completely independent nutrition estimation tool designed for US consumers. We are not affiliated with any restaurant brand." },
+      { q: "How accurate are the calories and macro numbers?", a: "All numbers are estimates based on standard published serving sizes. Real-world restaurant portions may vary depending on who scoops your order." },
+      { q: "What do Light, Standard, and Extra portions mean?", a: "Light multiplies the standard serving by 0.5x, Standard is 1x, and Extra multiplies the standard serving by 2x." },
+      { q: "Can I compare two different bowls side-by-side?", a: "Yes! Click the 'Compare A vs B' button inside the calculator toolbar to toggle Meal A and Meal B and view exact calorie and macro differences." }
+    ];
+
+    // STATE
+    let currentChain = 'chipotle';
+    let currentFilter = 'all';
+    let compareMode = false;
+    let activeSlot = 'A';
+    let meals = {
+      A: { mealType: 'bowl', selections: { chicken: 1, brown_rice: 1, black_beans: 1, pico: 1, lettuce: 1 } },
+      B: { mealType: 'burrito', selections: { steak: 1, white_rice: 1, cheese: 1, sour_cream: 1, guac: 1 } }
+    };
+    let lastTotals = { cal: 0, pro: 0, carb: 0, fat: 0, fib: 0, sod: 0 };
+
+    // INIT
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCalculator();
+      renderBlogGrid();
+      renderFAQs();
+      calculateMacroTargets();
+    });
+
+    // NAVIGATION
+    function navigateTo(view) {
+      document.querySelectorAll('.page-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${view}`);
+      if (target) {
+        target.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      // Info / Policy pages
+      document.getElementById('view-info').classList.remove('hidden');
+      const infoBox = document.getElementById('infoPageContent');
+      const infoPages = {
+        about: { title: 'About BowlMeter', body: `<p>BowlMeter is an independent nutrition and macro calculator built to help US diners estimate calories, protein, carbs, fat, fiber, and sodium before they order.</p><p class="mt-4">We believe nutrition tools should be fast, clutter-free, and work great on mobile—no bloated charts or confusing spreadsheets.</p>` },
+        contact: { title: 'Contact Us', body: `<p>Have a suggestion for a new restaurant or spotted a nutrition value we should double-check? Send us a note below.</p><form onsubmit="event.preventDefault(); showToast('Message sent! Thank you for reaching out.');" class="mt-6 space-y-4"><input type="text" placeholder="Your Name" required class="w-full px-4 py-3 rounded-xl border-2 border-[#1E1B4B]" /><input type="email" placeholder="Your Email" required class="w-full px-4 py-3 rounded-xl border-2 border-[#1E1B4B]" /><textarea rows="4" placeholder="Your message..." required class="w-full px-4 py-3 rounded-xl border-2 border-[#1E1B4B]"></textarea><button type="submit" class="bg-[#EA580C] hover:bg-[#F97316] text-white font-bold px-6 py-3 rounded-xl border-2 border-[#1E1B4B]">Send Message</button></form>` },
+        privacy: { title: 'Privacy Policy', body: `<p>BowlMeter does not require accounts or store personal meal data on our servers. All meal building happens directly in your browser.</p>` },
+        terms: { title: 'Terms of Use', body: `<p>By using BowlMeter, you acknowledge that all nutrition figures are estimates for informational purposes only and should not be treated as medical advice.</p>` },
+        disclaimer: { title: 'Disclaimer', body: `<p class="font-bold text-[#4C1D95]">This site is not affiliated with Chipotle Mexican Grill, CAVA, Qdoba or Sweetgreen. Nutrition values are estimates based on standard servings.</p><p class="mt-4">Actual nutritional content may vary by location, preparation method, and scoop size.</p>` }
+      };
+      const page = infoPages[view] || infoPages.about;
+      infoBox.innerHTML = `<span class="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">BowlMeter</span><h1 class="text-3xl sm:text-4xl font-extrabold text-[#4C1D95] mt-1 mb-4">${page.title}</h1><div class="text-slate-700 leading-relaxed space-y-3">${page.body}</div>`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToCalculator() {
+      navigateTo('home');
+      setTimeout(() => {
+        document.getElementById('calculatorSection').scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    }
+
+    // DROPDOWNS & DRAWER
+    function toggleDesktopDropdown() {
+      const menu = document.getElementById('calcDropdownMenu');
+      const icon = document.getElementById('calcDropdownIcon');
+      const isHidden = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden');
+      icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+    function closeDesktopDropdown() {
+      document.getElementById('calcDropdownMenu').classList.add('hidden');
+      document.getElementById('calcDropdownIcon').style.transform = 'rotate(0deg)';
+    }
+    function openMobileDrawer() {
+      document.getElementById('mobileDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('mobileDrawer').classList.remove('translate-x-full');
+    }
+    function closeMobileDrawer() {
+      document.getElementById('mobileDrawerBackdrop').classList.add('hidden');
+      document.getElementById('mobileDrawer').classList.add('translate-x-full');
+    }
+    function toggleMobileCalcSubmenu() {
+      const sub = document.getElementById('mobileCalcSubmenu');
+      const icon = document.getElementById('mobileSubIcon');
+      const isHidden = sub.classList.contains('hidden');
+      sub.classList.toggle('hidden');
+      icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('calcDropdownWrapper').contains(e.target)) {
+        closeDesktopDropdown();
+      }
+    });
+
+    // CHAIN SWITCHING
+    function switchChain(chainKey) {
+      currentChain = chainKey;
+      const chain = NUTRITION_DATA[chainKey];
+      document.getElementById('calcHeading').textContent = chain.name;
+      document.getElementById('heroTitle').textContent = chain.heroTitle;
+      document.getElementById('heroSubtitle').textContent = chain.heroSubtitle;
+
+      document.querySelectorAll('.chain-btn').forEach(btn => {
+        const isActive = btn.dataset.chainBtn === chainKey;
+        btn.className = isActive
+          ? 'chain-btn px-4 py-2 rounded-xl text-sm font-bold border-2 border-[#1E1B4B] transition bg-[#4C1D95] text-white'
+          : 'chain-btn px-4 py-2 rounded-xl text-sm font-bold border-2 border-[#1E1B4B] transition bg-white text-[#1E1B4B] hover:bg-purple-50';
+      });
+
+      meals.A = { mealType: chain.mealTypes[0].id, selections: {} };
+      meals.B = { mealType: chain.mealTypes[0].id, selections: {} };
+      if (chainKey === 'chipotle') {
+        meals.A = { mealType: 'bowl', selections: { chicken: 1, brown_rice: 1, black_beans: 1, pico: 1, lettuce: 1 } };
+      }
+      navigateTo('home');
+      renderCalculator();
+    }
+
+    // DIET FILTER
+    function setDietFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        const isActive = pill.dataset.filter === filter;
+        pill.className = isActive
+          ? 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold border-2 border-[#1E1B4B] bg-[#4C1D95] text-white'
+          : 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold border-2 border-[#1E1B4B] bg-white text-slate-800 hover:bg-purple-50';
+      });
+      renderCalculator();
+    }
+
+    // TEMPLATES
+    function applyTemplate(type) {
+      if (currentChain !== 'chipotle') switchChain('chipotle');
+      const target = meals[activeSlot];
+      if (type === 'highProtein') {
+        target.mealType = 'bowl';
+        target.selections = { brown_rice: 1, black_beans: 1, chicken: 2, pico: 1, cheese: 1, lettuce: 1 };
+      } else if (type === 'ketoSalad') {
+        target.mealType = 'salad';
+        target.selections = { steak: 1, chicken: 0.5, fajita: 1, pico: 1, cheese: 1, guac: 1 };
+      } else if (type === 'under600') {
+        target.mealType = 'bowl';
+        target.selections = { brown_rice: 0.5, black_beans: 1, chicken: 1, fajita: 1, pico: 1, lettuce: 1 };
+      }
+      showToast('Template loaded!');
+      renderCalculator();
+    }
+
+    // COMPARE MODE
+    function toggleCompareMode() {
+      compareMode = !compareMode;
+      document.getElementById('compareBanner').classList.toggle('hidden', !compareMode);
+      const btn = document.getElementById('compareToggleBtn');
+      btn.classList.toggle('bg-[#EA580C]', compareMode);
+      btn.classList.toggle('text-white', compareMode);
+      btn.classList.toggle('bg-white', !compareMode);
+      btn.classList.toggle('text-[#1E1B4B]', !compareMode);
+      updateTotals();
+    }
+    function setActiveSlot(slot) {
+      activeSlot = slot;
+      document.getElementById('slotBtnA').className = slot === 'A'
+        ? 'px-3 py-1 rounded-lg text-xs font-extrabold border-2 border-[#1E1B4B] bg-[#EA580C] text-white'
+        : 'px-3 py-1 rounded-lg text-xs font-extrabold border-2 border-[#1E1B4B] bg-white text-[#1E1B4B]';
+      document.getElementById('slotBtnB').className = slot === 'B'
+        ? 'px-3 py-1 rounded-lg text-xs font-extrabold border-2 border-[#1E1B4B] bg-[#EA580C] text-white'
+        : 'px-3 py-1 rounded-lg text-xs font-extrabold border-2 border-[#1E1B4B] bg-white text-[#1E1B4B]';
+      document.getElementById('panelMealLabel').textContent = `Meal ${slot} Summary`;
+      renderCalculator();
+    }
+    function copyMealBFromA() {
+      meals.B = JSON.parse(JSON.stringify(meals.A));
+      showToast('Cloned Meal A to Meal B!');
+      updateTotals();
+    }
+
+    // RENDER CALCULATOR
+    function renderCalculator() {
+      const chain = NUTRITION_DATA[currentChain];
+      const currentMeal = meals[activeSlot];
+
+      // Meal types
+      const mealTypesGrid = document.getElementById('mealTypesGrid');
+      mealTypesGrid.innerHTML = chain.mealTypes.map(mt => {
+        const selected = currentMeal.mealType === mt.id;
+        return `
+          <button onclick="selectMealType('${mt.id}')" class="rounded-2xl overflow-hidden border-2 transition text-left ${selected ? 'border-[#EA580C] ring-2 ring-orange-300 bg-orange-50' : 'border-[#1E1B4B] bg-white hover:border-[#4C1D95]'}">
+            <img src="${mt.img}" alt="${mt.name}" loading="lazy" class="w-full h-16 object-cover" onerror="this.src='https://placehold.co/300x160/4C1D95/FFFFFF?text=${encodeURIComponent(mt.name)}'" />
+            <div class="p-2 text-center">
+              <div class="text-xs font-extrabold ${selected ? 'text-[#EA580C]' : 'text-[#1E1B4B]'}">${mt.name}</div>
+              <div class="text-[10px] font-semibold text-slate-500">${mt.base.cal ? mt.base.cal + ' cal' : '0 cal base'}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Ingredient categories
+      const catContainer = document.getElementById('ingredientCategoriesContainer');
+      catContainer.innerHTML = chain.categories.map((cat, idx) => {
+        const itemsHtml = cat.items.map(item => {
+          const matchesFilter = currentFilter === 'all' || (item.tags && item.tags.includes(currentFilter));
+          const qty = currentMeal.selections[item.id] || 0;
+          const opacityClass = matchesFilter ? 'opacity-100' : 'opacity-40 grayscale';
+          return `
+            <div class="rounded-2xl p-3 border-2 transition flex flex-col gap-2.5 ${qty > 0 ? 'border-[#4C1D95] bg-purple-50/60' : 'border-slate-200 bg-white hover:border-[#4C1D95]'} ${opacityClass}">
+              <div class="flex items-center gap-3">
+                <img src="${item.img}" alt="${item.name}" loading="lazy" class="w-12 h-12 rounded-xl object-cover border border-slate-300 shrink-0" onerror="this.src='https://placehold.co/100x100/4C1D95/FFFFFF?text=Food'" />
+                <div class="min-w-0 flex-1">
+                  <div class="text-sm font-extrabold text-[#1E1B4B] truncate">${item.name}</div>
+                  <div class="text-xs font-semibold text-slate-500">${item.serving} • ${item.cal} cal • ${item.pro}g P</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="setPortion('${item.id}', 0.5)" class="py-1.5 rounded-lg text-[11px] font-bold border transition ${qty === 0.5 ? 'bg-[#EA580C] text-white border-[#1E1B4B]' : 'bg-white text-slate-700 border-slate-300 hover:border-[#4C1D95]'}">Light</button>
+                <button onclick="setPortion('${item.id}', 1)" class="py-1.5 rounded-lg text-[11px] font-bold border transition ${qty === 1 ? 'bg-[#4C1D95] text-white border-[#1E1B4B]' : 'bg-white text-slate-700 border-slate-300 hover:border-[#4C1D95]'}">Standard</button>
+                <button onclick="setPortion('${item.id}', 2)" class="py-1.5 rounded-lg text-[11px] font-bold border transition ${qty === 2 ? 'bg-[#EA580C] text-white border-[#1E1B4B]' : 'bg-white text-slate-700 border-slate-300 hover:border-[#4C1D95]'}">Extra</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="crisp-card bg-white rounded-2xl p-4 sm:p-6">
+            <h3 class="text-lg font-extrabold text-[#4C1D95] mb-4 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-[#4C1D95] text-white text-sm font-extrabold flex items-center justify-center">${idx + 2}</span>
+              ${cat.title}
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      updateTotals();
+    }
+
+    function selectMealType(id) {
+      meals[activeSlot].mealType = id;
+      renderCalculator();
+    }
+
+    function setPortion(itemId, portion) {
+      const sel = meals[activeSlot].selections;
+      if (sel[itemId] === portion) {
+        delete sel[itemId];
+      } else {
+        sel[itemId] = portion;
+      }
+      renderCalculator();
+    }
+
+    function calculateTotalsForSlot(slot) {
+      const chain = NUTRITION_DATA[currentChain];
+      const meal = meals[slot];
+      const mt = chain.mealTypes.find(m => m.id === meal.mealType) || chain.mealTypes[0];
+      const tot = { ...mt.base };
+      const allItems = chain.categories.flatMap(c => c.items);
+      const selectedList = [];
+
+      Object.entries(meal.selections).forEach(([id, qty]) => {
+        const item = allItems.find(i => i.id === id);
+        if (!item) return;
+        tot.cal += item.cal * qty;
+        tot.pro += item.pro * qty;
+        tot.carb += item.carb * qty;
+        tot.fat += item.fat * qty;
+        tot.fib += item.fib * qty;
+        tot.sod += item.sod * qty;
+        selectedList.push({ item, qty });
+      });
+      return { tot, mt, selectedList };
+    }
+
+    function animateValue(el, start, end, duration = 280) {
+      if (start === end) {
+        el.textContent = Math.round(end).toLocaleString();
+        return;
+      }
+      const startTime = performance.now();
+      function frame(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const current = Math.round(start + (end - start) * progress);
+        el.textContent = current.toLocaleString();
+        if (progress < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function updateTotals() {
+      const { tot, mt, selectedList } = calculateTotalsForSlot(activeSlot);
+      document.getElementById('panelMealType').textContent = mt.name;
+      animateValue(document.getElementById('totalCalories'), lastTotals.cal, tot.cal);
+      animateValue(document.getElementById('totalProtein'), lastTotals.pro, tot.pro);
+      animateValue(document.getElementById('totalCarbs'), lastTotals.carb, tot.carb);
+      animateValue(document.getElementById('totalFat'), lastTotals.fat, tot.fat);
+      animateValue(document.getElementById('totalFiber'), lastTotals.fib, tot.fib);
+      animateValue(document.getElementById('totalSodium'), lastTotals.sod, tot.sod);
+
+      // Mobile sticky bar
+      document.getElementById('mobileCals').textContent = `${Math.round(tot.cal).toLocaleString()} kcal`;
+      document.getElementById('mobileProt').textContent = Math.round(tot.pro);
+      document.getElementById('mobileCarb').textContent = Math.round(tot.carb);
+
+      // Progress bar
+      const pct = Math.min(Math.round((tot.cal / 2000) * 100), 100);
+      document.getElementById('caloriePct').textContent = `${pct}%`;
+      document.getElementById('calorieProgressBar').style.width = `${pct}%`;
+
+      // Selected list
+      document.getElementById('selectedCount').textContent = `${selectedList.length} item${selectedList.length === 1 ? '' : 's'}`;
+      const listEl = document.getElementById('selectedItemsList');
+      if (selectedList.length === 0) {
+        listEl.innerHTML = `<p class="text-slate-400 text-xs italic py-3 text-center">Tap ingredients on the left to start building your meal.</p>`;
+      } else {
+        listEl.innerHTML = selectedList.map(({ item, qty }) => `
+          <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+            <span class="font-semibold text-slate-800 truncate pr-2">${item.name} <span class="text-xs text-[#EA580C] font-bold">(${qty === 0.5 ? 'Light' : qty === 2 ? 'Extra' : 'Std'})</span></span>
+            <span class="text-xs font-extrabold text-slate-700 shrink-0">${Math.round(item.cal * qty)} cal</span>
+          </div>
+        `).join('');
+      }
+
+      // Compare grid
+      if (compareMode) {
+        const a = calculateTotalsForSlot('A').tot;
+        const b = calculateTotalsForSlot('B').tot;
+        document.getElementById('compareSummaryGrid').innerHTML = `
+          <div class="bg-white p-3.5 rounded-xl border-2 ${activeSlot === 'A' ? 'border-[#EA580C]' : 'border-[#1E1B4B]'}">
+            <div class="text-xs font-extrabold text-[#4C1D95] uppercase">Meal A</div>
+            <div class="text-2xl font-extrabold">${Math.round(a.cal)} kcal</div>
+            <div class="text-xs font-bold text-slate-600 mt-1">${Math.round(a.pro)}g P • ${Math.round(a.carb)}g C • ${Math.round(a.fat)}g F</div>
+          </div>
+          <div class="bg-white p-3.5 rounded-xl border-2 ${activeSlot === 'B' ? 'border-[#EA580C]' : 'border-[#1E1B4B]'}">
+            <div class="text-xs font-extrabold text-[#4C1D95] uppercase">Meal B</div>
+            <div class="text-2xl font-extrabold">${Math.round(b.cal)} kcal</div>
+            <div class="text-xs font-bold text-slate-600 mt-1">${Math.round(b.pro)}g P • ${Math.round(b.carb)}g C • ${Math.round(b.fat)}g F</div>
+          </div>
+        `;
+      }
+
+      lastTotals = { ...tot };
+    }
+
+    function resetCurrentMeal() {
+      const chain = NUTRITION_DATA[currentChain];
+      meals[activeSlot] = { mealType: chain.mealTypes[0].id, selections: {} };
+      showToast('Meal reset!');
+      renderCalculator();
+    }
+
+    function copyMealSummary() {
+      const { tot, mt, selectedList } = calculateTotalsForSlot(activeSlot);
+      const chainName = NUTRITION_DATA[currentChain].name;
+      const lines = [
+        `${chainName} — ${mt.name} (BowlMeter)`,
+        `------------------------------------`,
+        `Calories: ${Math.round(tot.cal)} kcal`,
+        `Protein: ${Math.round(tot.pro)}g | Carbs: ${Math.round(tot.carb)}g | Fat: ${Math.round(tot.fat)}g`,
+        `Fiber: ${Math.round(tot.fib)}g | Sodium: ${Math.round(tot.sod)}mg`,
+        `Ingredients: ${selectedList.map(s => `${s.item.name} (${s.qty}x)`).join(', ') || 'None'}`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = lines;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Meal summary copied to clipboard!');
+      } catch (e) {
+        showToast('Copy failed. Please try again.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // BLOG & ARTICLES
+    function renderBlogGrid() {
+      const cardHtml = (art) => `
+        <div class="crisp-card crisp-card-hover bg-white rounded-2xl overflow-hidden flex flex-col">
+          <img src="${art.img}" alt="${art.title}" loading="lazy" class="h-44 w-full object-cover border-b-2 border-[#1E1B4B]" onerror="this.src='https://placehold.co/800x450/4C1D95/FFFFFF?text=Nutrition+Guide'" />
+          <div class="p-5 flex-1 flex flex-col">
+            <span class="text-xs font-bold text-[#EA580C] uppercase tracking-wider">${art.readTime}</span>
+            <h3 class="text-lg font-extrabold text-[#1E1B4B] mt-1 leading-snug">${art.title}</h3>
+            <p class="text-sm text-slate-600 mt-2 flex-1">${art.answer}</p>
+            <button onclick="openArticle('${art.slug}')" class="mt-4 text-sm font-extrabold text-[#4C1D95] hover:text-[#EA580C] text-left">Read Full Guide →</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('homeBlogPreview').innerHTML = BLOG_ARTICLES.slice(0, 3).map(cardHtml).join('');
+      document.getElementById('blogGrid').innerHTML = BLOG_ARTICLES.map(cardHtml).join('');
+    }
+
+    function openArticle(slug) {
+      const art = BLOG_ARTICLES.find(a => a.slug === slug);
+      if (!art) return;
+      document.getElementById('articleContent').innerHTML = `
+        <img src="${art.img}" alt="${art.title}" class="w-full h-64 sm:h-80 object-cover border-b-2 border-[#1E1B4B]" />
+        <div class="p-6 sm:p-10">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">${art.readTime} • Updated 2026</span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold text-[#4C1D95] mt-2 mb-4">${art.title}</h1>
+          <div class="bg-purple-50 border-l-4 border-[#EA580C] p-4 rounded-r-xl mb-6">
+            <strong class="text-[#4C1D95] block text-xs uppercase tracking-wider mb-1">Quick Answer</strong>
+            <p class="text-slate-800 font-semibold">${art.answer}</p>
+          </div>
+          <h2 class="text-xl font-extrabold text-[#1E1B4B] mt-6 mb-2">Why portion sizes matter</h2>
+          <p class="text-slate-600 leading-relaxed mb-4">Even small changes like asking for light rice or salsa on the side can shift your meal total by 150 to 300 calories. Use our interactive builder to test your exact combination before you step into line.</p>
+          <h2 class="text-xl font-extrabold text-[#1E1B4B] mt-6 mb-2">Try this in our calculator</h2>
+          <p class="text-slate-600 leading-relaxed mb-6">Compare a standard burrito against a bowl using the side-by-side compare toggle to see exactly where extra carbs and sodium come from.</p>
+          <button onclick="scrollToCalculator()" class="bg-[#EA580C] hover:bg-[#F97316] text-white font-bold px-6 py-3 rounded-xl border-2 border-[#1E1B4B]">Open Nutrition Calculator →</button>
+        </div>
+      `;
+      navigateTo('article');
+    }
+
+    // FAQ
+    function renderFAQs() {
+      document.getElementById('faqContainer').innerHTML = FAQS.map((f, i) => `
+        <div class="faq-item crisp-border bg-white rounded-2xl overflow-hidden">
+          <button onclick="this.parentElement.classList.toggle('open')" class="w-full p-5 text-left flex items-center justify-between gap-4 font-extrabold text-[#1E1B4B]">
+            <span>${f.q}</span>
+            <svg class="faq-chevron w-5 h-5 text-[#EA580C] shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-content px-5 text-sm text-slate-600 leading-relaxed">
+            <div class="pb-5">${f.a}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // MACRO CALCULATOR
+    function calculateMacroTargets() {
+      const cals = Number(document.getElementById('macroDailyCals').value) || 2000;
+      const goal = document.getElementById('macroGoal').value;
+      const mealsCount = Number(document.getElementById('macroMeals').value) || 3;
+      const ratios = {
+        fatloss: { p: 0.35, c: 0.35, f: 0.30 },
+        maintain: { p: 0.30, c: 0.40, f: 0.30 },
+        muscle: { p: 0.30, c: 0.45, f: 0.25 },
+        keto: { p: 0.25, c: 0.05, f: 0.70 }
+      }[goal];
+      const mealCals = Math.round(cals / mealsCount);
+      const p = Math.round((mealCals * ratios.p) / 4);
+      const c = Math.round((mealCals * ratios.c) / 4);
+      const f = Math.round((mealCals * ratios.f) / 9);
+      document.getElementById('macroOutput').innerHTML = `
+        <div class="p-4 rounded-2xl bg-[#4C1D95] text-white"><div class="text-xs font-bold uppercase text-purple-200">Per Bowl</div><div class="text-3xl font-extrabold mt-1">${mealCals} kcal</div></div>
+        <div class="p-4 rounded-2xl bg-purple-50 border-2 border-[#1E1B4B]"><div class="text-xs font-bold uppercase text-purple-800">Protein</div><div class="text-3xl font-extrabold text-[#4C1D95] mt-1">${p}g</div></div>
+        <div class="p-4 rounded-2xl bg-orange-50 border-2 border-[#1E1B4B]"><div class="text-xs font-bold uppercase text-orange-800">Carbs</div><div class="text-3xl font-extrabold text-[#EA580C] mt-1">${c}g</div></div>
+        <div class="p-4 rounded-2xl bg-slate-50 border-2 border-[#1E1B4B]"><div class="text-xs font-bold uppercase text-slate-600">Fat</div><div class="text-3xl font-extrabold text-slate-900 mt-1">${f}g</div></div>
+      `;
+    }
+  </script>
+</body>
+</html>
