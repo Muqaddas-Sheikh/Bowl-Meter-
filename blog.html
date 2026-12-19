@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chipotle Calories and Nutrition Blog | NutriBowl Calc</title><meta name="description" content="Simple guides on Chipotle calories, macros, keto orders and healthy bowls, with links to our free calculators.">
+<link rel="canonical" href="https://muqaddas-sheikh.github.io/Bowl-Meter-/blog.html">
+<meta property="og:title" content="Chipotle Calories and Nutrition Blog | NutriBowl Calc"><meta property="og:description" content="Simple guides on Chipotle calories, macros, keto orders and healthy bowls, with links to our free calculators."><meta property="og:type" content="website"><meta property="og:url" content="https://muqaddas-sheikh.github.io/Bowl-Meter-/blog.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['"Plus Jakarta Sans"','sans-serif']},colors:{brand:{purple:'#4C1D95',purpleLight:'#5B21B6',purpleDark:'#2E1065',orange:'#EA580C',orangeLight:'#F97316',border:'#1E1B4B',borderSoft:'#CBD5E1'}}}}};</script>
+<link rel="stylesheet" href="style.css">
+
+</head><body data-chain="chipotle" class="bg-[#FFFBF5] font-sans text-slate-900 antialiased pb-24 lg:pb-0">
+<header class="sticky top-3 z-50 px-3 sm:px-6 max-w-7xl mx-auto">
+    <nav class="nav-floating rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between text-white">
+      <!-- Logo -->
+      <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center border-2 border-orange-500 shadow-sm group-hover:scale-105 transition">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 11H20C20 15.9706 16.4183 20 12 20C7.58172 20 4 15.9706 4 11Z" fill="#4C1D95" />
+            <path d="M7.5 11C7.5 8.5 9.5 6.5 12 4C14.5 6.5 16.5 8.5 16.5 11" fill="#EA580C" />
+            <path d="M10.5 11C10.5 9.6 11.2 8.7 12 7.5C12.8 8.7 13.5 9.6 13.5 11" fill="#FDE047" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="text-xl font-extrabold tracking-tight text-white">Bowl<span class="text-orange-400">Meter</span></span>
+          <span class="block text-[10px] font-semibold uppercase tracking-widest text-purple-200 -mt-0.5">Independent Tool</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden lg:flex items-center gap-1 font-semibold text-sm">
+        <button onclick="navigateTo('home')" class="nav-link px-3.5 py-2 rounded-xl hover:bg-white/10 hover:text-orange-300 transition">Home</button>
+
+        <!-- Calculators Dropdown (Closed until tapped/clicked) -->
+        <div class="relative" id="calcDropdownWrapper">
+          <button onclick="toggleDesktopDropdown()" class="px-3.5 py-2 rounded-xl hover:bg-white/10 hover:text-orange-300 transition flex items-center gap-1.5" aria-expanded="false" id="calcDropdownBtn">
+            <span>Calculators</span>
+            <svg class="w-4 h-4 transition-transform duration-200" id="calcDropdownIcon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="calcDropdownMenu" class="hidden absolute left-0 mt-3 w-64 bg-white text-slate-900 rounded-2xl border-2 border-[#1E1B4B] shadow-2xl p-2 z-50">
+            <button onclick="switchChain('chipotle'); closeDesktopDropdown();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 hover:text-purple-900 font-semibold text-sm flex items-center justify-between">
+              <span>Chipotle Calculator</span>
+              <span class="text-[11px] bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-bold">Main</span>
+            </button>
+            <button onclick="navigateTo('macro'); closeDesktopDropdown();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 hover:text-purple-900 font-semibold text-sm">Macro Calculator</button>
+            <button onclick="navigateTo('bowl-calories'); closeDesktopDropdown();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 hover:text-purple-900 font-semibold text-sm">Bowl Calories Guide</button>
+            <div class="my-1.5 border-t border-slate-200"></div>
+            <button onclick="switchChain('cava'); closeDesktopDropdown();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 hover:text-purple-900 font-semibold text-sm flex items-center justify-between">
+              <span>CAVA Calculator</span>
+              <span class="text-[11px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold">New</span>
+            </button>
+            <button onclick="switchChain('qdoba'); closeDesktopDropdown();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 hover:text-purple-900 font-semibold text-sm">Qdoba Calculator</button>
+            <button onclick="switchChain('sweetgreen'); closeDesktopDropdown();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 hover:text-purple-900 font-semibold text-sm">Sweetgreen Calculator</button>
+          </div>
+        </div>
+
+        <button onclick="navigateTo('blog')" class="nav-link px-3.5 py-2 rounded-xl hover:bg-white/10 hover:text-orange-300 transition">Blog</button>
+        <button onclick="navigateTo('about')" class="nav-link px-3.5 py-2 rounded-xl hover:bg-white/10 hover:text-orange-300 transition">About</button>
+        <button onclick="navigateTo('contact')" class="nav-link px-3.5 py-2 rounded-xl hover:bg-white/10 hover:text-orange-300 transition">Contact</button>
+      </div>
+
+      <!-- Desktop CTA -->
+      <div class="hidden lg:flex items-center gap-3">
+        <button onclick="scrollToCalculator()" class="bg-[#EA580C] hover:bg-[#F97316] text-white font-bold text-sm px-5 py-2.5 rounded-xl border-2 border-[#1E1B4B] shadow-[2px_2px_0px_#1E1B4B] active:translate-y-0.5 transition">
+          Build My Meal
+        </button>
+      </div>
+
+      <!-- Mobile Hamburger -->
+      <button onclick="openMobileDrawer()" class="lg:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 transition" aria-label="Open menu">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Mobile Scrollable Slide-Out Sidebar -->
+  <div id="mobileDrawerBackdrop" onclick="closeMobileDrawer()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden"></div>
+  <aside id="mobileDrawer" class="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white z-50 transform translate-x-full transition-transform duration-300 border-l-2 border-[#1E1B4B] flex flex-col">
+    <div class="p-4 bg-[#4C1D95] text-white flex items-center justify-between border-b-2 border-[#1E1B4B]">
+      <span class="font-extrabold text-lg">Bowl<span class="text-orange-400">Meter</span> Menu</span>
+      <button onclick="closeMobileDrawer()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20" aria-label="Close menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="p-4 overflow-y-auto flex-1 space-y-2">
+      <button onclick="navigateTo('home'); closeMobileDrawer();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-slate-900 hover:bg-purple-50 hover:text-purple-900 border border-slate-200">Home</button>
+
+      <!-- Mobile Dropdown (Closed until tapped) -->
+      <div class="border border-slate-200 rounded-xl overflow-hidden">
+        <button onclick="toggleMobileCalcSubmenu()" class="w-full text-left px-4 py-3 font-bold text-slate-900 bg-slate-50 flex items-center justify-between">
+          <span>Calculators</span>
+          <svg id="mobileSubIcon" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="mobileCalcSubmenu" class="hidden bg-white divide-y divide-slate-100">
+          <button onclick="switchChain('chipotle'); closeMobileDrawer();" class="w-full text-left px-6 py-2.5 text-sm font-semibold text-slate-700 hover:text-orange-600">Chipotle Calculator</button>
+          <button onclick="navigateTo('macro'); closeMobileDrawer();" class="w-full text-left px-6 py-2.5 text-sm font-semibold text-slate-700 hover:text-orange-600">Macro Calculator</button>
+          <button onclick="navigateTo('bowl-calories'); closeMobileDrawer();" class="w-full text-left px-6 py-2.5 text-sm font-semibold text-slate-700 hover:text-orange-600">Bowl Calories</button>
+          <button onclick="switchChain('cava'); closeMobileDrawer();" class="w-full text-left px-6 py-2.5 text-sm font-semibold text-slate-700 hover:text-orange-600">CAVA Calculator</button>
+          <button onclick="switchChain('qdoba'); closeMobileDrawer();" class="w-full text-left px-6 py-2.5 text-sm font-semibold text-slate-700 hover:text-orange-600">Qdoba Calculator</button>
+          <button onclick="switchChain('sweetgreen'); closeMobileDrawer();" class="w-full text-left px-6 py-2.5 text-sm font-semibold text-slate-700 hover:text-orange-600">Sweetgreen Calculator</button>
+        </div>
+      </div>
+
+      <button onclick="navigateTo('blog'); closeMobileDrawer();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-slate-900 hover:bg-purple-50 hover:text-purple-900 border border-slate-200">Blog (10 Guides)</button>
+      <button onclick="navigateTo('about'); closeMobileDrawer();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-slate-900 hover:bg-purple-50 hover:text-purple-900 border border-slate-200">About</button>
+      <button onclick="navigateTo('contact'); closeMobileDrawer();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-slate-900 hover:bg-purple-50 hover:text-purple-900 border border-slate-200">Contact</button>
+
+      <div class="pt-4 border-t border-slate-200 space-y-1.5">
+        <p class="px-2 text-xs font-bold uppercase tracking-wider text-slate-400">Legal &amp; Policies</p>
+        <button onclick="navigateTo('privacy'); closeMobileDrawer();" class="w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-purple-900">Privacy Policy</button>
+        <button onclick="navigateTo('terms'); closeMobileDrawer();" class="w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-purple-900">Terms of Use</button>
+        <button onclick="navigateTo('disclaimer'); closeMobileDrawer();" class="w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-purple-900">Disclaimer</button>
+      </div>
+    </div>
+    <div class="p-4 border-t border-slate-200 bg-slate-50">
+      <button onclick="scrollToCalculator(); closeMobileDrawer();" class="w-full bg-[#EA580C] hover:bg-[#F97316] text-white font-bold py-3 rounded-xl border-2 border-[#1E1B4B] shadow-[2px_2px_0px_#1E1B4B]">
+        Build My Meal Now
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN CONTENT AREA ===================== -->
+  <main id="mainApp" class="pb-24 lg:pb-12">
+
+    <!-- ==================== VIEW: HOME & CALCULATOR ==================== -->
+    <div id="view-home" class="page-view">
+
+      <main class="max-w-7xl mx-auto px-3 sm:px-6 mt-8"><h1 class="text-3xl sm:text-5xl font-extrabold text-[#4C1D95]">Chipotle Calories and Nutrition Blog</h1><p class="text-slate-600 mt-3 max-w-2xl">Simple guides to burrito calories, chicken, steak, guacamole, keto orders and low calorie options. Build your exact meal with the <a class="text-[#EA580C] font-bold" href="index.html">Chipotle nutrition calculator</a>.</p><div id="blogGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8"></div></main><footer class="bg-[#4C1D95] text-white border-t-4 border-[#1E1B4B] mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <!-- Brand -->
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center border-2 border-orange-500">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M4 11H20C20 15.9706 16.4183 20 12 20C7.58172 20 4 15.9706 4 11Z" fill="#4C1D95" />
+                <path d="M7.5 11C7.5 8.5 9.5 6.5 12 4C14.5 6.5 16.5 8.5 16.5 11" fill="#EA580C" />
+              </svg>
+            </div>
+            <span class="text-xl font-extrabold">Bowl<span class="text-orange-400">Meter</span></span>
+          </div>
+          <p class="text-sm text-purple-200 leading-relaxed">
+            An independent, fast nutrition and macro calculator built for US diners who want clear numbers before they order.
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="font-extrabold text-sm uppercase tracking-wider text-orange-300 mb-3">Quick Links</h4>
+          <ul class="space-y-2 text-sm text-purple-100">
+            <li><button onclick="navigateTo('home')" class="hover:text-orange-400 transition">Home</button></li>
+            <li><button onclick="navigateTo('blog')" class="hover:text-orange-400 transition">Blog (10 Articles)</button></li>
+            <li><button onclick="navigateTo('about')" class="hover:text-orange-400 transition">About BowlMeter</button></li>
+            <li><button onclick="navigateTo('contact')" class="hover:text-orange-400 transition">Contact Us</button></li>
+          </ul>
+        </div>
+
+        <!-- Calculators -->
+        <div>
+          <h4 class="font-extrabold text-sm uppercase tracking-wider text-orange-300 mb-3">Calculators</h4>
+          <ul class="space-y-2 text-sm text-purple-100">
+            <li><button onclick="switchChain('chipotle'); scrollToCalculator();" class="hover:text-orange-400 transition">Chipotle Nutrition Calculator</button></li>
+            <li><button onclick="navigateTo('macro')" class="hover:text-orange-400 transition">Macro Ratio Calculator</button></li>
+            <li><button onclick="navigateTo('bowl-calories')" class="hover:text-orange-400 transition">Bowl Calories Guide</button></li>
+            <li><button onclick="switchChain('cava'); scrollToCalculator();" class="hover:text-orange-400 transition">CAVA Nutrition Calculator</button></li>
+            <li><button onclick="switchChain('qdoba'); scrollToCalculator();" class="hover:text-orange-400 transition">Qdoba Nutrition Calculator</button></li>
+            <li><button onclick="switchChain('sweetgreen'); scrollToCalculator();" class="hover:text-orange-400 transition">Sweetgreen Calculator</button></li>
+          </ul>
+        </div>
+
+        <!-- Policies -->
+        <div>
+          <h4 class="font-extrabold text-sm uppercase tracking-wider text-orange-300 mb-3">Policies</h4>
+          <ul class="space-y-2 text-sm text-purple-100">
+            <li><button onclick="navigateTo('privacy')" class="hover:text-orange-400 transition">Privacy Policy</button></li>
+            <li><button onclick="navigateTo('terms')" class="hover:text-orange-400 transition">Terms of Use</button></li>
+            <li><button onclick="navigateTo('disclaimer')" class="hover:text-orange-400 transition">Disclaimer</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Exact Disclaimer -->
+      <div class="mt-10 pt-6 border-t border-purple-700 text-xs text-purple-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        <p class="font-semibold max-w-2xl">
+          This site is not affiliated with Chipotle Mexican Grill, CAVA, Qdoba or Sweetgreen. Nutrition values are estimates based on standard servings.
+        </p>
+        <p>© 2026 BowlMeter. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== CENTRALIZED APP.JS LOGIC ===================== -->
+  <div id="mobileLiveBar" class="lg:hidden fixed bottom-0 left-0 right-0 bg-[#4C1D95] text-white border-t-2 border-[#1E1B4B] px-4 py-3 z-40 shadow-2xl">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-purple-200">Live Meal Total</div>
+        <div class="flex items-baseline gap-2">
+          <span id="mobileCals" class="text-xl font-extrabold text-white">0 kcal</span>
+          <span class="text-xs font-bold text-orange-300"><span id="mobileProt">0</span>g P • <span id="mobileCarb">0</span>g C</span>
+        </div>
+      </div>
+      <button onclick="copyMealSummary()" class="bg-[#EA580C] hover:bg-[#F97316] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl border-2 border-white">
+        Copy Result
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST NOTIFICATION ===================== -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-6 bg-[#1E1B4B] text-white px-5 py-3 rounded-xl border-2 border-orange-500 shadow-2xl text-sm font-bold z-50 opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+    Meal summary copied to clipboard!
+  </div>
+
+  <!-- ===================== FOOTER ===================== -->
+  <script src="app.js"></script></body></html>

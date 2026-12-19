@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://muqaddas-sheikh.github.io/Bowl-Meter-/sitemap.xml

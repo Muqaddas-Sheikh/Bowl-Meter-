@@ -1,0 +1,81 @@
+
+    * {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    .crisp-card {
+      border: 2px solid #1E1B4B;
+      box-shadow: 4px 4px 0px #1E1B4B;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .crisp-card-hover:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #1E1B4B;
+    }
+    .crisp-border {
+      border: 2px solid #1E1B4B;
+    }
+    .soft-crisp {
+      border: 1.5px solid #CBD5E1;
+      transition: all 0.2s ease;
+    }
+    .soft-crisp:hover {
+      border-color: #4C1D95;
+    }
+    .nav-floating {
+      background: #4C1D95;
+      border: 2px solid #2E1065;
+      box-shadow: 0 12px 30px -10px rgba(76, 29, 149, 0.45);
+    }
+    .hero-overlay {
+      background: linear-gradient(115deg, rgba(46, 16, 101, 0.90) 0%, rgba(76, 29, 149, 0.78) 55%, rgba(15, 23, 42, 0.85) 100%);
+    }
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float:hover .icon-bob {
+      animation: floatIcon 0.9s ease-in-out infinite;
+    }
+    @keyframes pulsePop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .stat-pop {
+      animation: pulsePop 0.3s ease;
+    }
+    .faq-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+    .faq-item.open .faq-content {
+      max-height: 300px;
+    }
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+    /* Custom Scrollbar for drawer */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #5B21B6;
+      border-radius: 999px;
+    }
+  
+.guide-card{background:#fff;border:2px solid #1E1B4B;border-radius:24px;padding:28px;margin:24px auto;max-width:72rem}
+.guide-card h2{color:#4C1D95;font-size:1.5rem;font-weight:800;margin:22px 0 8px}
+.guide-card p{color:#334155;line-height:1.7;margin:8px 0}
+.guide-card a{color:#EA580C;font-weight:700}
+.guide-card details{border:2px solid #1E1B4B;border-radius:16px;padding:14px 18px;margin:10px 0;background:#fff}
+.guide-card summary{font-weight:800;color:#1E1B4B;cursor:pointer}
+.article-body img{border-radius:20px;border:2px solid #1E1B4B;width:100%;height:auto}
