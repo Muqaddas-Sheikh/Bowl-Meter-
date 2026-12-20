@@ -123,7 +123,10 @@
 {slug:'healthiest-chipotle-order',title:'The Healthiest Chipotle Order',readTime:'4 min read',answer:'A chicken bowl with beans, fajita veggies, salsa and lettuce is balanced and filling.',img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'},
 {slug:'chipotle-low-calorie-options',title:'Chipotle Low Calorie Options',readTime:'4 min read',answer:'Choose a salad or bowl, light rice, one creamy topping and lots of veggies.',img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80'},
 {slug:'chipotle-guacamole-calories',title:'Chipotle Guacamole Calories',readTime:'3 min read',answer:'A standard serving of guacamole is about 230 calories.',img:'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=800&q=80'},
-{slug:'chipotle-steak-calories',title:'Chipotle Steak Calories and Protein',readTime:'3 min read',answer:'Chipotle steak is about 150 calories with 21 grams of protein per serving.',img:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80'}
+{slug:'chipotle-steak-calories',title:'Chipotle Steak Calories and Protein',readTime:'3 min read',answer:'Chipotle steak is about 150 calories with 21 grams of protein per serving.',img:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80'},
+{slug:'chipotle-quesadilla-calories',title:'Chipotle Quesadilla Calories: Chicken and Steak',readTime:'3 min read',answer:'A chicken quesadilla is about 1,010 calories. Steak is about 980.',img:'https://images.unsplash.com/photo-1618040996337-56904b7850b9?auto=format&fit=crop&w=800&q=80'},
+{slug:'chipotle-tacos-calories',title:'Chipotle Tacos Calories: Chicken and Steak',readTime:'3 min read',answer:'Three chicken tacos are about 630 calories, about 210 per taco.',img:'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80'},
+{slug:'chipotle-salad-calories',title:'Chipotle Salad Calories: Chicken and Steak',readTime:'3 min read',answer:'A chicken salad is about 460 calories with dressing, 280 without.',img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'}
 ];
 
     const FAQS = [
@@ -501,7 +504,7 @@
       if(document.getElementById('blogGrid'))document.getElementById('blogGrid').innerHTML = BLOG_ARTICLES.map(cardHtml).join('');
     }
 
-    function openArticle(id){const m={"chipotle-burrito-calories": "chipotle-burrito-calories.html", "chipotle-chicken-calories": "chipotle-chicken-calories.html", "chipotle-keto": "chipotle-keto.html", "healthiest-chipotle-order": "healthiest-chipotle-order.html", "chipotle-low-calorie-options": "chipotle-low-calorie-options.html", "chipotle-guacamole-calories": "chipotle-guacamole-calories.html", "chipotle-steak-calories": "chipotle-steak-calories.html"}; if(m[id])location.href=m[id];}
+    function openArticle(id){const m={"chipotle-burrito-calories": "chipotle-burrito-calories.html", "chipotle-chicken-calories": "chipotle-chicken-calories.html", "chipotle-keto": "chipotle-keto.html", "healthiest-chipotle-order": "healthiest-chipotle-order.html", "chipotle-low-calorie-options": "chipotle-low-calorie-options.html", "chipotle-guacamole-calories": "chipotle-guacamole-calories.html", "chipotle-steak-calories": "chipotle-steak-calories.html", "chipotle-quesadilla-calories": "chipotle-quesadilla-calories.html", "chipotle-tacos-calories": "chipotle-tacos-calories.html", "chipotle-salad-calories": "chipotle-salad-calories.html"}; if(m[id])location.href=m[id];}
 
     // FAQ
     function renderFAQs() {
